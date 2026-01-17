@@ -1,26 +1,402 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Neo-Brutalism Color Palette */
+  --background: #fffbeb;
+  --foreground: #1a1a1a;
+
+  /* Vibrant accent colors - WCAG AA compliant */
+  --primary: #d32f2f;
+  --primary-hover: #b71c1c;
+  --secondary: #00897b;
+  --accent-yellow: #ffe66d;
+  --accent-purple: #a855f7;
+  --accent-blue: #3b82f6;
+
+  /* Neo-Brutalism specific */
+  --shadow-color: #1a1a1a;
+  --border-color: #1a1a1a;
+  --border-width: 3px;
+  --shadow-offset: 4px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-accent-yellow: var(--accent-yellow);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-blue: var(--accent-blue);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Neo-Brutalism Button Styles */
+.btn-brutal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  border: var(--border-width) solid var(--border-color);
+  background-color: var(--primary);
+  color: var(--foreground);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-brutal:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--shadow-color);
+}
+
+.btn-brutal:active {
+  transform: translate(var(--shadow-offset), var(--shadow-offset));
+  box-shadow: 0 0 0 var(--shadow-color);
+}
+
+.btn-brutal-secondary {
+  background-color: var(--secondary);
+}
+
+.btn-brutal-outline {
+  background-color: transparent;
+}
+
+/* Neo-Brutalism Card Styles */
+.card-brutal {
+  border: var(--border-width) solid var(--border-color);
+  background-color: var(--background);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  padding: 1.5rem;
+}
+
+/* Neo-Brutalism Link Styles */
+.link-brutal {
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+  transition: color 0.1s ease;
+}
+
+.link-brutal:hover {
+  color: var(--primary-hover);
+  text-decoration-color: var(--accent-yellow);
+}
+
+/* Focus states for accessibility */
+.btn-brutal:focus-visible,
+.link-brutal:focus-visible {
+  outline: 3px solid var(--accent-yellow);
+  outline-offset: 2px;
+}
+
+/* Utility classes */
+.shadow-brutal {
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+}
+
+.border-brutal {
+  border: var(--border-width) solid var(--border-color);
+}
+
+/* ============================================
+   KANBAN TODO APP - NEO-BRUTALISM EXTENSION
+   ============================================ */
+
+/* --- Additional CSS Custom Properties --- */
+:root {
+  /* Column Background Colors - Higher contrast */
+  --column-todo: #fef08a;
+  --column-in-progress: #bfdbfe;
+  --column-completed: #bbf7d0;
+
+  /* Secondary hover colors */
+  --secondary-hover: #00695c;
+  --danger: #d32f2f;
+  --danger-hover: #b71c1c;
+  --bg-light: #f8f9fa;
+  --bg-dark: #1a1a1a;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6c757d;
+  --text-white: #ffffff;
+
+  /* Drop Zone States */
+  --drop-zone-active: rgba(78, 205, 196, 0.3);
+  --drop-zone-invalid: rgba(255, 107, 107, 0.2);
+
+  /* Overdue States - Higher contrast */
+  --overdue-bg: #fecaca;
+  --overdue-border: #b91c1c;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+}
+
+
+/* --- Animations --- */
+@keyframes pulse-overdue {
+  0%, 100% { box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color); }
+  50% { box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color), 0 0 0 4px rgba(220, 38, 38, 0.3); }
+}
+
+@keyframes drag-start {
+  0% { transform: scale(1) rotate(0deg); }
+  100% { transform: scale(1.05) rotate(3deg); }
+}
+
+@keyframes drag-end {
+  0% { transform: scale(1.05) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes drop-bounce {
+  0% { transform: scale(1.05); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+@keyframes slide-in {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.animate-pulse-overdue { animation: pulse-overdue 2s ease-in-out infinite; }
+.animate-drag-start { animation: drag-start 0.2s ease forwards; }
+.animate-drag-end { animation: drag-end 0.2s ease forwards; }
+.animate-drop-bounce { animation: drop-bounce 0.3s ease; }
+.animate-slide-in { animation: slide-in 0.3s ease forwards; }
+.animate-shake { animation: shake 0.5s ease; }
+.animate-fade-in { animation: fade-in 0.2s ease forwards; }
+.animate-spin { animation: spin 1s linear infinite; }
+
+/* Tailwind-style animation utilities */
+.animate-in {
+  animation-fill-mode: forwards;
+}
+
+.fade-in {
+  animation-name: fade-in;
+}
+
+.zoom-in-95 {
+  animation-name: zoom-in;
+}
+
+@keyframes zoom-in {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.slide-in-from-bottom-4 {
+  animation-name: slide-in-bottom;
+}
+
+@keyframes slide-in-bottom {
+  0% { transform: translateY(1rem); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.slide-in-from-top-2 {
+  animation-name: slide-in-top;
+}
+
+@keyframes slide-in-top {
+  0% { transform: translateY(-0.5rem); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.duration-150 { animation-duration: 150ms; }
+.duration-200 { animation-duration: 200ms; }
+
+/* Pulse Subtle Animation */
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    opacity: 0.95;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
+
+/* Scale Animation */
+.active\:scale-95:active {
+  transform: scale(0.95);
+}
+
+.active\:scale-98:active {
+  transform: scale(0.98);
+}
+
+/* Line Clamp Utilities */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-kanban:hover, .btn-brutal:hover, .input-brutal:hover, .select-brutal:hover { transform: none; }
+  .card-kanban.dragging { transform: none; opacity: 0.8; }
+  .animate-pulse-overdue {
+    animation: none;
+    box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color), 0 0 0 4px rgba(220, 38, 38, 0.5);
+  }
+
+  /* Ensure focus indicators remain visible and strong */
+  .kanban-card:focus,
+  .kanban-card:focus-visible,
+  .kanban-card.keyboard-focused {
+    outline: 4px solid #fbbf24 !important;
+    outline-offset: 3px !important;
+  }
+}
+
+/* ============================================
+   KEYBOARD NAVIGATION FOCUS STYLES
+   ============================================ */
+
+/* Base focus styles - hidden by default */
+.kanban-card {
+  outline: none;
+  outline-offset: 2px;
+  transition: outline-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Yellow focus indicator when keyboard navigation is active */
+.keyboard-navigation-active .kanban-card:focus,
+.keyboard-navigation-active .kanban-card.keyboard-focused {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.25);
+}
+
+/* Focused card styles */
+.kanban-card.keyboard-focused {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.25);
+  position: relative;
+  z-index: 10;
+}
+
+/* Column focus indicator */
+.keyboard-navigation-active .kanban-column:focus-within {
+  background-color: rgba(251, 191, 36, 0.05);
+}
+
+/* Focus visible polyfill for browsers that support it */
+.kanban-card:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+/* Hide focus ring on mouse interaction */
+.kanban-card:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Modal focus styles */
+.shortcuts-modal *:focus {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+.shortcuts-modal-close:focus {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Button focus styles within modal */
+.shortcuts-modal button:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+/* Skip to main content link (accessibility) */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: #fbbf24;
+  color: #000;
+  padding: 8px 16px;
+  text-decoration: none;
+  font-weight: 600;
+  z-index: 9999;
+  transition: top 0.2s ease;
+  border: 3px solid #000;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .kanban-card.keyboard-focused {
+    outline: 4px solid #000;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 8px #fbbf24;
+  }
+}
+
+/* Reduced motion support for keyboard focus */
+@media (prefers-reduced-motion: reduce) {
+  .kanban-card {
+    transition: none;
+  }
 }
